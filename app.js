@@ -53,7 +53,13 @@ url.onchange=async()=>{S.url=url.value.trim();save();mode(false);if(!S.url)retur
 try{await ask([{role:'user',text:'hi'}]);mode(true);toast('AI connect ho gaya')}catch(e){toast('Connect nahi hua: '+e.message)}};
 mode(false);
 const local=/^(add task|task add|टास्क जोड़ो)|my tasks|task list|tasks? dikha|mere task|मेरे टास्क|^(time|date)\b|time kya|kitne baje|aaj (ki )?(date|tareekh)/i;
-async function send(q){show('chat');bubble(q,'me');let a;
+const SITES=[['YouTube',/youtube|यूट्यूब/i,'https://www.youtube.com/'],['WhatsApp',/whats ?app|व्हाट्सएप|वॉट्सऐप/i,'https://wa.me/'],['Google',/google|गूगल/i,'https://www.google.com/'],['Instagram',/insta(gram)?|इंस्टा/i,'https://www.instagram.com/'],['Facebook',/facebook|फेसबुक/i,'https://www.facebook.com/'],['Maps',/\bmaps?\b|मैप/i,'https://maps.google.com/'],['Gmail',/gmail|जीमेल/i,'https://mail.google.com/']];
+function opener(q){if(!/(\bopen\b|\bkholo\b|\bkhol do\b|\bchalu karo\b|खोलो|खोल दो|ओपन)/i.test(q))return false;
+const s=SITES.find(x=>x[1].test(q));if(!s)return false;
+bubble(s[0]+' khol raha hoon. Na khule to button dabaiye.','bot');
+const a=document.createElement('a');a.href=s[2];a.target='_blank';a.rel='noopener';a.textContent='▶ '+s[0]+' kholein';a.className='m bot';a.style.cssText='display:block;color:var(--c);font-weight:700';$('chat').append(a);a.scrollIntoView();
+window.open(s[2],'_blank','noopener');if(S.speak)say(s[0]+' khol raha hoon');return true}
+async function send(q){show('chat');bubble(q,'me');if(opener(q))return;let a;
 if(!S.url||local.test(q))a=reply(q);
 else{bubble('Soch raha hoon…','bot');const w=$('chat').lastChild;
 try{a=await ask([...hist,{role:'user',text:q}]);hist.push({role:'user',text:q},{role:'model',text:a});hist.splice(0,hist.length-8);mode(true)}
